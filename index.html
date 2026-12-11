@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Teams 速查</title>
+<meta name="claude:search" content="一页中文速查卡，介绍如何在 Claude Code 中开启并使用 Agent Teams 实验功能。分五个卡片：开启设置、启动会话、spawn prompt 示例、快捷键表和注意事项。暖灰底色配橙色编号，带代码块，支持深浅色。也可称为 Claude Code 多智能体团队指南或 cheat sheet。">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#faf9f7, #161513); --fg: light-dark(#1f1e1c, #ece9e3);
+    --muted: light-dark(#6b675f, #a39e94); --card: light-dark(#ffffff, #1f1e1b);
+    --border: light-dark(#e6e2da, #34312c); --accent: light-dark(#c2410c, #fb923c);
+    --code-bg: light-dark(#f3f0ea, #26241f);
+  }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 32px; }
+  section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; margin-bottom: 16px;
+  }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  p { margin: 8px 0; }
+  pre {
+    background: var(--code-bg); border-radius: 8px; padding: 12px 14px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.5; margin: 10px 0;
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  p code, li code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td:first-child { width: 38%; white-space: nowrap; padding-right: 12px; }
+  tr:last-child td { border-bottom: 0; }
+  kbd {
+    font-family: ui-monospace, Menlo, monospace; font-size: 0.85em;
+    border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 5px; background: var(--code-bg);
+  }
+  ul { margin: 8px 0; padding-left: 20px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 24px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent Teams 速查</h1>
+  <p class="lede">让一个 Claude Code 会话当 Lead，带着几个 teammate 并行工作、互相讨论。</p>
+
+  <section>
+    <h2><span class="n">01</span>开启功能</h2>
+    <p>这是实验功能，默认关闭。在 <code>~/.claude/settings.json</code> 中加入：</p>
+<pre><code>{
+  "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" }
+}</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>启动会话</h2>
+    <p>在项目目录运行交互式 <code>claude</code>。<code>claude -p</code> 不会生成 teammate。想要分屏，就在 tmux 或 iTerm2 里运行：</p>
+<pre><code>claude --teammate-mode auto</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>写好 spawn prompt</h2>
+    <p>Teammate 看不到 Lead 的对话历史，所以要写清路径、范围和输出格式：</p>
+<pre><code>Create an agent team to review our 315 status parser at src/edi/x12/315/.
+This is a review only, so don't edit any files.
+
+Spawn 3 teammates, using Sonnet for each:
+- "validator": X12 segment/element validation
+- "resilience": error handling and retries
+- "tester": test coverage gaps
+
+Each finding must include severity, file:line, the problem, and a suggested fix.
+Wait for all teammates to finish, then report findings by severity.</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>运行中操作</h2>
+    <table>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>选择 teammate</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>查看记录或直接发消息</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>中断正在查看的 teammate</td></tr>
+      <tr><td><kbd>x</kbd></td><td>停止选中的 teammate</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>显示或隐藏任务列表</td></tr>
+      <tr><td>关闭某个成员</td><td><code>Ask the tester teammate to shut down</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>注意事项</h2>
+    <ul>
+      <li>团队人数建议从 3–5 人开始，token 消耗随人数增加。</li>
+      <li>每个会话只能有一个团队，teammate 不能再创建 teammate。</li>
+      <li><code>/resume</code> 不会恢复 in-process teammate。</li>
+      <li>不同成员不要改同一个文件，避免互相覆盖。</li>
+      <li>不需要互相讨论时，用普通 subagent 更省。</li>
+    </ul>
+  </section>
+
+  <footer>参考：<a href="https://code.claude.com/docs/en/agent-teams">官方文档 · Agent Teams</a></footer>
+</main>
+</body>
+</html>
